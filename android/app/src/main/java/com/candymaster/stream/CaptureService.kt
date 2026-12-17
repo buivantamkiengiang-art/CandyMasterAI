@@ -155,15 +155,136 @@ class CaptureService : Service() {
                     }
                     Thread.sleep(200)
                 }
-            } else {
-                val html = ("<!doctype html><html lang='vi'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
-                    "<title>Candy Stream</title><body style='margin:0;background:#101747;color:white;font:16px sans-serif;text-align:center'>" +
-                    "<h2>CANDY STREAM</h2><p>Luồng màn hình Vivo đang truyền trực tiếp</p>" +
-                    "<img src='/stream' style='width:100%;height:auto'></body></html>").toByteArray()
-                output.write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${html.size}\r\nConnection: close\r\n\r\n").toByteArray())
-                output.write(html)
-                output.flush()
-            }
+            THAY THẾ RIÊNG NHÁNH `else { ... }` HIỂN THỊ HTML TRONG `handleClient()`
+Không thay đổi các phần khác của CaptureService.kt.
+
+Dán đoạn Kotlin dưới đây thay cho nhánh `else` hiện tại (đoạn bắt đầu khoảng dòng 158):
+
+        } else {
+            val html = """
+                <!doctype html>
+                <html lang="vi">
+                <head>
+                  <meta charset="utf-8">
+                  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+                  <meta name="theme-color" content="#111a49">
+                  <title>Candy Master AI</title>
+                  <style>
+                    * { box-sizing: border-box; }
+                    body {
+                      margin: 0; padding: 16px; color: #f5f6ff;
+                      background: #0d153d;
+                      font: 16px system-ui, -apple-system, sans-serif;
+                    }
+                    header { padding: 12px 4px 18px; }
+                    h1 { margin: 0; font-size: 25px; }
+                    .sub { color: #bdc8f5; margin-top: 5px; }
+                    .panel {
+                      margin: 12px 0; padding: 16px;
+                      background: #18245d; border: 1px solid #39488d;
+                      border-radius: 16px;
+                    }
+                    h2 { margin: 0 0 12px; font-size: 18px; }
+                    img {
+                      display: block; width: 100%; height: auto;
+                      min-height: 180px; object-fit: contain;
+                      background: #080d27; border-radius: 12px;
+                    }
+                    .status { color: #c8d2ff; font-size: 14px; line-height: 1.5; }
+                    .notice {
+                      padding: 12px; border-radius: 10px;
+                      background: #493b1c; color: #fff0bd;
+                      line-height: 1.45; font-size: 14px;
+                    }
+                    button {
+                      padding: 11px 15px; border: 0; border-radius: 10px;
+                      background: #f1c34b; color: #1c2040;
+                      font-weight: 700; font-size: 15px;
+                    }
+                    canvas { display: none; }
+                  </style>
+                </head>
+                <body>
+                  <header>
+                    <h1>🍬 Candy Master AI</h1>
+                    <div class="sub">Phân tích bàn cờ từ Vivo</div>
+                  </header>
+
+                  <section class="panel">
+                    <h2>1. Màn hình game trực tiếp</h2>
+                    <img id="live" src="/stream" alt="Luồng màn hình Vivo">
+                    <p id="streamStatus" class="status">
+                      Đang tải luồng màn hình từ Candy Stream...
+                    </p>
+                  </section>
+
+                  <section class="panel">
+                    <h2>2. Phân tích bàn cờ</h2>
+                    <div class="notice">
+                      Chức năng nhận diện 64 ô kẹo và tính toán chuỗi sát thương
+                      chưa được tích hợp. Hiện tại đây là bản kiểm tra kết nối
+                      cùng máy chủ, chưa phải AI gợi ý nước đi.
+                    </div>
+                    <p>
+                      <button id="capture">Chụp khung hình</button>
+                    </p>
+                    <p id="captureStatus" class="status">
+                      Chưa chụp khung hình.
+                    </p>
+                    <canvas id="frame"></canvas>
+                  </section>
+
+                  <script>
+                    const live = document.getElementById('live');
+                    const streamStatus = document.getElementById('streamStatus');
+                    const captureStatus = document.getElementById('captureStatus');
+                    live.onload = () => {
+                      streamStatus.textContent =
+                        'Đã nhận luồng hình ảnh trực tiếp từ Vivo.';
+                    };
+                    live.onerror = () => {
+                      streamStatus.textContent =
+                        'Không tải được /stream. Hãy kiểm tra Candy Stream trên Vivo.';
+                    };
+                    document.getElementById('capture').addEventListener('click', () => {
+                      const canvas = document.getElementById('frame');
+                      if (!live.naturalWidth) {
+                        captureStatus.textContent = 'Chưa có hình ảnh để chụp.';
+                        return;
+                      }
+                      canvas.width = live.naturalWidth;
+                      canvas.height = live.naturalHeight;
+                      try {
+                        canvas.getContext('2d').drawImage(live, 0, 0);
+                        captureStatus.textContent =
+                          'Đã chụp khung hình vào bộ nhớ trang. Bộ nhận diện AI chưa được tích hợp.';
+                      } catch (e) {
+                        captureStatus.textContent =
+                          'Safari không cho phép đọc khung hình này; cần kiểm tra cấu hình máy chủ.';
+                      }
+                    });
+                  </script>
+                </body>
+                </html>
+            """.trimIndent().toByteArray(Charsets.UTF_8)
+
+            output.write(
+                ("HTTP/1.1 200 OK\r\n" +
+                 "Content-Type: text/html; charset=utf-8\r\n" +
+                 "Content-Length: ${html.size}\r\n" +
+                 "Cache-Control: no-store\r\n" +
+                 "Connection: close\r\n\r\n").toByteArray()
+            )
+            output.write(html)
+            output.flush()
+        }
+
+LƯU Ý:
+- Giữ nguyên nhánh `if (firstLine.contains("GET /stream")) { ... }`.
+- Giữ nguyên các dấu ngoặc đóng của `try`, `finally`, `handleClient()` và class.
+- Đây là trang kiểm tra luồng cùng nguồn; chưa tích hợp nhận diện kẹo hoặc thuật toán xếp hạng nước đi.
+- Sau khi thay, build bằng GitHub Actions. Chỉ cài APK mới sau khi workflow báo thành công; giữ APK cũ để quay lại nếu cần.
+
         } catch (_: Exception) {
         } finally {
             try { socket.close() } catch (_: Exception) { }
