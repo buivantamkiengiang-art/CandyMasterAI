@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111a49">
+  <title>Candy Master AI</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">🍬 Candy Master AI</div>
+    <div class="sub">Phân tích bàn cờ từ Vivo</div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>1. Kết nối Candy Stream</h2>
+      <label for="streamUrl">Địa chỉ luồng màn hình</label>
+      <div class="urlrow">
+        <input id="streamUrl" value="http://192.168.1.7:8080" inputmode="url">
+        <button id="connectBtn">Kết nối</button>
+      </div>
+      <p id="connectionStatus" class="status">Chưa kết nối. Hãy đảm bảo iPhone và Vivo cùng Wi-Fi.</p>
+      <div class="streamwrap">
+        <img id="stream" alt="Luồng màn hình Vivo" hidden>
+        <div id="streamPlaceholder">Luồng màn hình Vivo sẽ xuất hiện tại đây.</div>
+      </div>
+      <p class="hint">Nếu Safari báo không an toàn hoặc không tải được hình, hãy mở địa chỉ luồng trực tiếp trong Safari để kiểm tra trước.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Phân tích bàn cờ</h2>
+      <p class="status warn">Chưa bật nhận diện tự động. Hiện tại ứng dụng mới kết nối và hiển thị luồng; không được coi đây là kết quả AI.</p>
+      <div class="actions">
+        <button id="captureBtn" class="secondary" disabled>Chụp khung hình</button>
+        <button id="analyzeBtn" disabled>Phân tích nước đi</button>
+      </div>
+      <canvas id="frameCanvas" hidden></canvas>
+      <div id="analysisResult" class="result">Chưa có khung hình để phân tích.</div>
+    </section>
+
+    <section class="panel">
+      <h2>3. Trạng thái phát triển</h2>
+      <ul>
+        <li>Truyền màn hình Vivo: đã hoạt động theo kiểm tra trước đó.</li>
+        <li>Bộ mô phỏng Cascade: đã đưa lên GitHub tại <code>ai/cascade.js</code>.</li>
+        <li>Nhận diện 64 ô, kẹo đặc biệt và luật sát thương: đang phát triển.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>Chỉ sử dụng trên mạng Wi-Fi riêng mà bạn tin cậy.</footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "Candy Master AI",
+  "short_name": "Candy AI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d153d",
+  "theme_color": "#111a49"
+}
