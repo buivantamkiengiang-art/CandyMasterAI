@@ -155,11 +155,6 @@ class CaptureService : Service() {
                     }
                     Thread.sleep(200)
                 }
-            THAY THẾ RIÊNG NHÁNH `else { ... }` HIỂN THỊ HTML TRONG `handleClient()`
-Không thay đổi các phần khác của CaptureService.kt.
-
-Dán đoạn Kotlin dưới đây thay cho nhánh `else` hiện tại (đoạn bắt đầu khoảng dòng 158):
-
         } else {
             val html = """
                 <!doctype html>
@@ -278,13 +273,6 @@ Dán đoạn Kotlin dưới đây thay cho nhánh `else` hiện tại (đoạn b
             output.write(html)
             output.flush()
         }
-
-LƯU Ý:
-- Giữ nguyên nhánh `if (firstLine.contains("GET /stream")) { ... }`.
-- Giữ nguyên các dấu ngoặc đóng của `try`, `finally`, `handleClient()` và class.
-- Đây là trang kiểm tra luồng cùng nguồn; chưa tích hợp nhận diện kẹo hoặc thuật toán xếp hạng nước đi.
-- Sau khi thay, build bằng GitHub Actions. Chỉ cài APK mới sau khi workflow báo thành công; giữ APK cũ để quay lại nếu cần.
-
         } catch (_: Exception) {
         } finally {
             try { socket.close() } catch (_: Exception) { }
