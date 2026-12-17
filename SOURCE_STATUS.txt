@@ -1,0 +1,1 @@
+Mã nguồn khởi đầu. Chưa được build hoặc kiểm thử trên Vivo Y19s. Đọc README_VI.md trước khi cài.
